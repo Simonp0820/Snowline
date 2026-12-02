@@ -11,6 +11,7 @@
     {id:'fargo-snow-double',provider:'Fargo Snow',markets:['us-place-3825700','us-place-3884780'],currency:'USD',amount:955,eligible:false,reviewed,season:'Seasonal · dates not published',seasonYear:'Not specified',size:'Double driveway',trigger:'1- or 2-inch options',tax:'Not specified',scope:'Driveway only at the advertised starting price',notes:'Sidewalk and front-door detail service are add-ons without published package totals.',reason:'Starting driveway-only price; excluded from the requested service package.',url:'https://fargosnow.com/pricing/'},
     {id:'sunshine-prior-season',provider:'Sunshine Scapes',markets:['ca-4806016'],currency:'CAD',amount:749.95,eligible:false,reviewed,season:'November 1–March 31 · 5 months',seasonYear:'2025–2026',size:'Most residential properties; larger lots quoted',trigger:'Every snowfall',tax:'Not specified',scope:'Driveway, walkways, sidewalks and steps; salt included',notes:'CAD 149.99/month × 5 before listed discounts. The signup section still names winter 2025/2026.',reason:'Prior-season page and advertised starting rate; excluded until refreshed.',url:'https://www.sunshinescapes.ca/snow-removal'}
   ];
+  if(root.SnowProviders?.records)records.push(...root.SnowProviders.records);
   const today=()=>new Date().toISOString().slice(0,10);
   function summarize(marketId,currency,asOf=today()){
     const cutoff=Date.parse(asOf+'T00:00:00Z'),seen=new Set();
@@ -18,7 +19,7 @@
       const age=(cutoff-Date.parse(r.reviewed+'T00:00:00Z'))/86400000;
       const fresh=Number.isFinite(age)&&age>=0&&age<=180;
       const duplicate=seen.has(r.provider);if(r.eligible&&fresh)seen.add(r.provider);
-      return {...r,included:r.eligible&&fresh&&!duplicate,exclusion:!fresh?'Review is over 180 days old or the review date is invalid; refresh required.':duplicate?'Duplicate provider; counted only once.':r.reason||null};
+      return {...r,included:r.eligible&&fresh&&!duplicate&&Number.isFinite(r.amount),exclusion:!fresh?'Review is over 180 days old or the review date is invalid; refresh required.':duplicate?'Duplicate provider; counted only once.':r.reason||null};
     });
     const included=evidence.filter(r=>r.included),n=included.length;
     const amounts=included.map(r=>r.amount);
